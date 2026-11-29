@@ -14,6 +14,8 @@ import os
 
 HERE = os.path.dirname(__file__)
 IN_PATH = os.path.join(HERE, "..", "data", "languages.json")
+# optional: which repos the numbers cover (a fixed snapshot that includes private repos)
+META_PATH = os.path.join(HERE, "..", "data", "languages_meta.json")
 OUT_PATH = os.path.join(HERE, "..", "languages.svg")
 
 # GitHub Linguist colors -- a fixed, real identity mapping (not a generated
@@ -35,6 +37,12 @@ LANG_COLORS = {
     "C": "#555555",
     "Rust": "#dea584",
     "Swift": "#F05138",
+    "Kotlin": "#A97BFF",
+    "C#": "#178600",
+    "Makefile": "#427819",
+    "PLpgSQL": "#336790",
+    "Jupyter Notebook": "#DA5B0B",
+    "Other": "#8b949e",
 }
 FALLBACK = "#8b949e"
 
@@ -60,7 +68,7 @@ TRACK = "#161b22"
 BAR_DUR = 0.9
 
 
-def render(rows):
+def render(rows, meta=None):
     rows = [r for r in rows if r["pct"] > 0]
     n_leg_rows = -(-len(rows) // LEG_COLS)  # ceil
     H = LEG_TOP + n_leg_rows * LEG_ROW_H + PAD
@@ -89,8 +97,12 @@ def render(rows):
         parts.append(f'<circle cx="{PAD + i*16}" cy="{TITLEBAR_H/2}" r="5" fill="{dotcol}"/>')
     parts.append(f'<text x="{W/2}" y="{TITLEBAR_H/2 + 4}" fill="{MUTED}" font-size="12" '
                  f'text-anchor="middle">adi@github: ~$ ./stack.sh --langs</text>')
-    parts.append(f'<text x="{PAD}" y="{BAR_TOP - 10}" fill="{MUTED}" font-size="11">'
-                 f'Languages across public repos, by bytes</text>')
+    subtitle = (f'Languages across all {meta["repos"]} of my repos ({meta["private"]} private), by bytes'
+                if meta else 'Languages across public repos, by bytes')
+    parts.append(f'<text x="{PAD}" y="{BAR_TOP - 10}" fill="{MUTED}" font-size="11">{subtitle}</text>')
+    if meta and meta.get("snapshot"):
+        parts.append(f'<text x="{W - PAD}" y="{BAR_TOP - 10}" fill="{MUTED}" font-size="11" text-anchor="end">'
+                     f'snapshot · {meta["snapshot"]}</text>')
 
     track_w = W - 2 * PAD
     parts.append(f'<rect x="{PAD}" y="{BAR_TOP}" width="{track_w}" height="{BAR_H}" rx="6" fill="{TRACK}"/>')
@@ -136,7 +148,8 @@ def render(rows):
 
 if __name__ == "__main__":
     rows = json.load(open(IN_PATH))
-    svg = render(rows)
+    meta = json.load(open(META_PATH)) if os.path.exists(META_PATH) else None
+    svg = render(rows, meta)
     with open(OUT_PATH, "w") as f:
         f.write(svg)
     print(f"wrote {OUT_PATH} ({len(svg)} bytes)")

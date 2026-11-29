@@ -35,9 +35,8 @@ jobs:
       - name: Render contribution heatmap SVG
         run: python scripts/render_heatmap_svg.py
 
-      - name: Fetch real per-language byte counts
-        run: python scripts/fetch_languages.py
-
+      # Languages are a fixed snapshot that includes private repos (data/languages.json, data/languages_meta.json),
+      # so they are not fetched here: the daily job can only see public repos and would overwrite it.
       - name: Render languages bar SVG
         run: python scripts/render_languages_svg.py
 
@@ -60,6 +59,6 @@ jobs:
           commit_message: "chore: refresh profile art [skip ci]"
           file_pattern: >-
             data/contributions.json contrib-heatmap.svg
-            data/languages.json languages.svg
+            languages.svg
             data/recent_activity.json activity-ticker.svg
             snake.svg

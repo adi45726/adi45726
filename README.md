@@ -38,12 +38,12 @@
 
 <br><br>
 
-<!-- real per-language byte counts across public repos, regenerated daily.
-     see scripts/fetch_languages.py + scripts/render_languages_svg.py -->
+<!-- per-language byte counts across all my repos, private ones included: a fixed snapshot
+     (data/languages.json + data/languages_meta.json), drawn by scripts/render_languages_svg.py -->
 
 <h3><code>adi@github ~ $ ./stack.sh --langs</code></h3>
 
-<img src="https://adi45726.github.io/adi45726/languages.svg" width="860" alt="Adi's language usage across public repos" />
+<img src="https://adi45726.github.io/adi45726/languages.svg" width="860" alt="Adi's language usage across all repos, private ones included" />
 
 <br><br>
 
