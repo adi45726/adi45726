@@ -43,7 +43,7 @@
 
 <h3><code>adi@github ~ $ ./stack.sh --langs</code></h3>
 
-<img src="https://adi45726.github.io/adi45726/languages.svg" width="860" alt="Adi's language usage across all repos, private ones included" />
+<img src="https://adi45726.github.io/adi45726/languages.svg?v=20261129" width="860" alt="Adi's language usage across all repos, private ones included" />
 
 <br><br>
 
