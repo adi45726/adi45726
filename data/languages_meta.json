@@ -1,13 +1,14 @@
 {
-  "repos": 55,
-  "private": 54,
-  "snapshot": "29 Nov 2026",
+  "repos": 57,
+  "private": 56,
+  "snapshot": "7 Dec 2026",
   "other": [
     "Java",
     "Swift",
     "Makefile",
     "PLpgSQL",
     "PowerShell",
+    "C++",
     "Jupyter Notebook",
     "Dockerfile",
     "CMake",
@@ -15,7 +16,6 @@
     "ShaderLab",
     "Batchfile",
     "Mako",
-    "C++",
     "Julia",
     "PHP"
   ]

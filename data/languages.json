@@ -1,28 +1,28 @@
 [
   {
     "name": "Python",
-    "bytes": 61653928,
-    "pct": 42.45
+    "bytes": 61737688,
+    "pct": 42.4
   },
   {
     "name": "TypeScript",
-    "bytes": 34174474,
+    "bytes": 34266370,
     "pct": 23.53
   },
   {
     "name": "Rust",
     "bytes": 21116111,
-    "pct": 14.54
+    "pct": 14.5
   },
   {
     "name": "JavaScript",
-    "bytes": 14944142,
-    "pct": 10.29
+    "bytes": 15039430,
+    "pct": 10.33
   },
   {
     "name": "HTML",
-    "bytes": 4071496,
-    "pct": 2.8
+    "bytes": 4123964,
+    "pct": 2.83
   },
   {
     "name": "CSS",
@@ -41,7 +41,7 @@
   },
   {
     "name": "Shell",
-    "bytes": 982966,
+    "bytes": 983656,
     "pct": 0.68
   },
   {
@@ -51,7 +51,7 @@
   },
   {
     "name": "Other",
-    "bytes": 369780,
-    "pct": 0.25
+    "bytes": 399710,
+    "pct": 0.27
   }
 ]
