@@ -42,6 +42,7 @@ LANG_COLORS = {
     "Makefile": "#427819",
     "PLpgSQL": "#336790",
     "Jupyter Notebook": "#DA5B0B",
+    "Arduino": "#00979D",
     "Other": "#8b949e",
 }
 FALLBACK = "#8b949e"
@@ -66,6 +67,11 @@ INK = "#c9d1d9"
 TRACK = "#161b22"
 
 BAR_DUR = 0.9
+
+
+def fmt_pct(p):
+    """Small but real entries (Arduino) read "<0.1%", never "0.0%"."""
+    return "&lt;0.1%" if 0 < p < 0.1 else f"{p:.1f}%"
 
 
 def render(rows, meta=None):
@@ -97,7 +103,8 @@ def render(rows, meta=None):
         parts.append(f'<circle cx="{PAD + i*16}" cy="{TITLEBAR_H/2}" r="5" fill="{dotcol}"/>')
     parts.append(f'<text x="{W/2}" y="{TITLEBAR_H/2 + 4}" fill="{MUTED}" font-size="12" '
                  f'text-anchor="middle">adi@github: ~$ ./stack.sh --langs</text>')
-    subtitle = (f'Languages across all {meta["repos"]} of my repos ({meta["private"]} private), by bytes'
+    subtitle = (f'Languages across all {meta["repos"]} of my repos ({meta["private"]} private)'
+                f'{" " + meta["extra"] if meta.get("extra") else ""}, by bytes'
                 if meta else 'Languages across public repos, by bytes')
     parts.append(f'<text x="{PAD}" y="{BAR_TOP - 10}" fill="{MUTED}" font-size="11">{subtitle}</text>')
     if meta and meta.get("snapshot"):
@@ -121,7 +128,7 @@ def render(rows, meta=None):
         parts.append(
             f'<rect class="seg" x="{x:.2f}" y="{BAR_TOP}" width="{seg_w:.2f}" height="{BAR_H}" '
             f'fill="{color}" style="animation-delay:{delay:.2f}s">'
-            f'<title>{row["name"]}: {row["pct"]:.1f}%</title></rect>'
+            f'<title>{row["name"]}: {fmt_pct(row["pct"])}</title></rect>'
         )
         x += w
     parts.append('</g>')
@@ -138,7 +145,7 @@ def render(rows, meta=None):
             f'<g class="leg" style="animation-delay:{delay:.2f}s">'
             f'<rect x="{lx}" y="{ly-10}" width="10" height="10" rx="2.5" fill="{color}"/>'
             f'<text x="{lx+16}" y="{ly-1:.0f}" fill="{INK}" font-size="12">{row["name"]}</text>'
-            f'<text x="{lx+col_w-8}" y="{ly-1:.0f}" fill="{MUTED}" font-size="11" text-anchor="end">{row["pct"]:.1f}%</text>'
+            f'<text x="{lx+col_w-8}" y="{ly-1:.0f}" fill="{MUTED}" font-size="11" text-anchor="end">{fmt_pct(row["pct"])}</text>'
             f'</g>'
         )
 

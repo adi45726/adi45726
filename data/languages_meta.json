@@ -8,7 +8,6 @@
     "Makefile",
     "PLpgSQL",
     "PowerShell",
-    "C++",
     "Jupyter Notebook",
     "Dockerfile",
     "CMake",
@@ -16,7 +15,9 @@
     "ShaderLab",
     "Batchfile",
     "Mako",
+    "C++",
     "Julia",
     "PHP"
-  ]
+  ],
+  "extra": "+ ESP32/Arduino firmware"
 }

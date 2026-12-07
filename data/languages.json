@@ -1,23 +1,23 @@
 [
   {
     "name": "Python",
-    "bytes": 61737688,
-    "pct": 42.4
+    "bytes": 61777365,
+    "pct": 42.38
   },
   {
     "name": "TypeScript",
     "bytes": 34266370,
-    "pct": 23.53
+    "pct": 23.5
   },
   {
     "name": "Rust",
     "bytes": 21116111,
-    "pct": 14.5
+    "pct": 14.48
   },
   {
     "name": "JavaScript",
     "bytes": 15039430,
-    "pct": 10.33
+    "pct": 10.32
   },
   {
     "name": "HTML",
@@ -27,7 +27,7 @@
   {
     "name": "CSS",
     "bytes": 3388207,
-    "pct": 2.33
+    "pct": 2.32
   },
   {
     "name": "Kotlin",
@@ -36,13 +36,13 @@
   },
   {
     "name": "C",
-    "bytes": 1113951,
-    "pct": 0.77
+    "bytes": 1256375,
+    "pct": 0.86
   },
   {
     "name": "Shell",
     "bytes": 983656,
-    "pct": 0.68
+    "pct": 0.67
   },
   {
     "name": "C#",
@@ -50,8 +50,13 @@
     "pct": 0.54
   },
   {
+    "name": "Arduino",
+    "bytes": 35545,
+    "pct": 0.02
+  },
+  {
     "name": "Other",
-    "bytes": 399710,
-    "pct": 0.27
+    "bytes": 369780,
+    "pct": 0.25
   }
 ]
