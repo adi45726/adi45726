@@ -109,7 +109,7 @@ class Card {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.w}" height="${this.h}" viewBox="0 0 ${this.w} ${this.h}" role="img" aria-labelledby="title">
 <title id="title">${esc(this.title)}</title>
 <style>${fonts}
-text{font-family:'JB',ui-monospace,SFMono-Regular,Menlo,monospace}
+text{font-family:'JB',ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}
 .a{transform-box:fill-box;transform-origin:center;animation-duration:${CYCLE}s;animation-iteration-count:infinite;animation-fill-mode:both;animation-timing-function:ease-out}
 .pop{animation-name:pop}.fade{animation-name:fade}.flip{animation-name:flip}.drop{animation-name:drop}.slide{animation-name:slide}
 @keyframes pop{0%{opacity:0;transform:scale(.2)}4%{opacity:1;transform:scale(1)}84%{opacity:1;transform:scale(1)}90%,100%{opacity:0;transform:scale(.5)}}
@@ -219,10 +219,30 @@ async function header(theme, photo) {
   card.css += `.sweep{animation:sweep ${CYCLE}s infinite linear}@keyframes sweep{0%,22%{transform:translateX(0)}42%,100%{transform:translateX(${sweepW + 260}px)}}`;
   body += `<defs><clipPath id="name">${clip}</clipPath><linearGradient id="glow" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
   body += `<g clip-path="url(#name)"><rect class="sweep" x="${gx + start * gs - 200}" y="${gy}" width="140" height="${rows * gs}" fill="url(#glow)"/></g>`;
-  const ty = gy + rows * gs + 64;
-  body += card.text(gx, ty, config.role, { size: 34, weight: 700, fill: th.text, cls: "a slide", style: delay(1.6) });
-  if (config.subtitle) body += card.text(gx, ty + 42, config.subtitle, { size: 22, fill: th.muted, cls: "a slide", style: delay(1.9) });
-  if (config.location) body += card.text(gx, ty + 76, config.location, { size: 18, fill: th.muted, cls: "a slide", style: delay(2.1) });
+  const ty = gy + rows * gs + 58;
+  // role as a self-closing tag: <Full stack developer />
+  const cw = 34 * 0.6; // JetBrains Mono advance width
+  body += `<text x="${gx}" y="${ty}" font-size="34" font-weight="700" class="a slide" style="${delay(1.6)}">`
+    + `<tspan fill="${th.levels[3]}">${card.t("<")}</tspan><tspan fill="${th.text}">${card.t(config.role)}</tspan><tspan fill="${th.levels[3]}">${card.t(" />")}</tspan></text>`;
+  // front to back: the layers joined by a line with squares flowing along it
+  const layers = config.layers ?? [];
+  let lx = gx, ly = ty + 26;
+  const link = 58;
+  card.css += `.flow{animation:flow 2.4s linear infinite}@keyframes flow{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(${link - 10}px);opacity:0}}`;
+  layers.forEach((name, i) => {
+    const w = name.length * 9 + 30;
+    body += `<g class="a fade" style="${delay(2 + i * 0.25)}"><rect x="${lx}" y="${ly}" width="${w}" height="30" rx="15" fill="${th.levels[0]}" stroke="${th.border}"/>`;
+    body += sq(lx + 12, ly + 11, 8, th.levels[3 + (i === layers.length - 1 ? 1 : 0)], { rx: 2 });
+    body += card.text(lx + 26, ly + 20, name, { size: 15, fill: th.text }) + "</g>";
+    lx += w;
+    if (i < layers.length - 1) {
+      body += `<line x1="${lx + 4}" y1="${ly + 15}" x2="${lx + link - 4}" y2="${ly + 15}" stroke="${th.border}" stroke-width="2" stroke-dasharray="3 4" class="a fade" style="${delay(2.1 + i * 0.25)}"/>`;
+      for (let k = 0; k < 3; k++) body += `<rect x="${lx + 4}" y="${ly + 11}" width="8" height="8" rx="2" fill="${th.levels[3]}" class="flow" style="animation-delay:${r1(k * 0.8 + i * 0.4)}s"/>`;
+      lx += link;
+    }
+  });
+  if (config.subtitle) body += card.text(gx, ty + 96, config.subtitle, { size: 20, fill: th.muted, cls: "a slide", style: delay(1.9) });
+  if (config.location) body += card.text(gx, ty + 124, config.location, { size: 18, fill: th.muted, cls: "a slide", style: delay(2.1) });
   return card.svg(theme, body);
 }
 
