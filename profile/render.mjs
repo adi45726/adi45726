@@ -146,28 +146,36 @@ const GLYPHS = {
   Y: "10001 10001 01010 00100 00100 00100 00100", Z: "11111 00001 00010 00100 01000 10000 11111", " ": "00000 00000 00000 00000 00000 00000 00000",
 };
 
-/* The photo as a 40x40 grid: background (found by flooding in from the edges) stays empty,
-   the rest is ranked by brightness into 7 shades of the accent. */
+/* The photo as a grid 52 squares tall, as wide as the picture's shape allows. The whole picture
+   is used unless config.photo.crop is set. With removeBackground, a plain light background (found
+   by flooding in from the edges) stays empty. The rest is ranked by brightness into 7 shades. */
 async function photoGrid() {
-  const { left, top, size } = config.photo.crop;
-  const N = 40;
-  const { data } = await sharp(join(here, config.photo.file)).extract({ left, top, width: size, height: size })
-    .greyscale().resize(N, N, { fit: "fill" }).raw().toBuffer({ resolveWithObject: true });
-  const v = [...data].filter((_, i) => i % (data.length / (N * N)) === 0).slice(0, N * N);
-  const bg = new Array(N * N).fill(false);
-  const stack = [];
-  for (let i = 0; i < N; i++) stack.push(i, (N - 1) * N + i, i * N, i * N + N - 1);
-  while (stack.length) {
-    const i = stack.pop();
-    if (bg[i] || v[i] < 228) continue;
-    bg[i] = true;
-    const r = Math.floor(i / N), c = i % N;
-    if (r > 0) stack.push(i - N); if (r < N - 1) stack.push(i + N); if (c > 0) stack.push(i - 1); if (c < N - 1) stack.push(i + 1);
+  const ROWS = 52;
+  let img = sharp(join(here, config.photo.file)).rotate();
+  const crop = config.photo.crop;
+  if (crop) img = img.extract({ left: crop.left, top: crop.top, width: crop.size, height: crop.size });
+  const meta = await sharp(await img.clone().png().toBuffer()).metadata();
+  const COLS = Math.round((ROWS * meta.width) / meta.height);
+  const { data } = await img.greyscale().resize(COLS, ROWS, { fit: "fill" }).raw().toBuffer({ resolveWithObject: true });
+  const step = data.length / (COLS * ROWS);
+  const v = Array.from({ length: COLS * ROWS }, (_, i) => data[i * step]);
+  const bg = new Array(COLS * ROWS).fill(false);
+  if (config.photo.removeBackground) {
+    const stack = [];
+    for (let c = 0; c < COLS; c++) stack.push(c, (ROWS - 1) * COLS + c);
+    for (let r = 0; r < ROWS; r++) stack.push(r * COLS, r * COLS + COLS - 1);
+    while (stack.length) {
+      const i = stack.pop();
+      if (bg[i] || v[i] < 228) continue;
+      bg[i] = true;
+      const r = Math.floor(i / COLS), c = i % COLS;
+      if (r > 0) stack.push(i - COLS); if (r < ROWS - 1) stack.push(i + COLS); if (c > 0) stack.push(i - 1); if (c < COLS - 1) stack.push(i + 1);
+    }
   }
   const ranked = v.map((val, i) => ({ val, i })).filter((p) => !bg[p.i]).sort((a, b) => a.val - b.val);
-  const shade = new Array(N * N).fill(-1); // -1 empty, 0 darkest .. 6 lightest
+  const shade = new Array(COLS * ROWS).fill(-1); // -1 empty, 0 darkest .. 6 lightest
   ranked.forEach((p, k) => { shade[p.i] = Math.min(6, Math.floor((k / ranked.length) * 7)); });
-  return { N, shade };
+  return { cols: COLS, rows: ROWS, shade };
 }
 
 async function header(theme, photo) {
@@ -180,17 +188,17 @@ async function header(theme, photo) {
   }); // 0 = faintest .. 6 = strongest accent
   let body = "";
   // photo: in light mode dark parts get the strongest accent; in dark mode light parts do, so it reads as a face either way
-  const cell = 9, x0 = 30, y0 = 30;
+  const cell = 7, x0 = 30, y0 = 28;
   photo.shade.forEach((s, i) => {
-    const r = Math.floor(i / photo.N), c = i % photo.N;
+    const r = Math.floor(i / photo.cols), c = i % photo.cols;
     const x = x0 + c * cell, y = y0 + r * cell;
-    if (s < 0) { body += sq(x, y, cell - 1.6, th.levels[0], { rx: 1.6 }); return; }
+    if (s < 0) { body += sq(x, y, cell - 1.4, th.levels[0], { rx: 1.4 }); return; }
     const k = theme === "light" ? 6 - s : s;
-    body += sq(x, y, cell - 1.6, ramp[k], { cls: "pop", d: (r + c) * 0.028, rx: 1.6 });
+    body += sq(x, y, cell - 1.4, ramp[k], { cls: "pop", d: (r + c) * 0.022, rx: 1.4 });
   });
   // name on a contribution grid
   const name = config.headerName.toUpperCase().slice(0, 8);
-  const cols = 44, rows = 9, gs = 18, gx = 440, gy = 46;
+  const gx = x0 + photo.cols * cell + 50, gs = 18, rows = 9, gy = 46, cols = Math.floor((FULL - 30 - gx + 4) / gs);
   const nameCols = name.length * 6 - 1, start = Math.max(1, Math.floor((cols - nameCols) / 2));
   const on = new Set();
   [...name].forEach((ch, li) => {
