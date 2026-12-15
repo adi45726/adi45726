@@ -1,0 +1,75 @@
+{
+  "username": "adi45726",
+  "headerName": "ADI",
+  "role": "Full stack developer",
+  "subtitle": "Founder of Velorin",
+  "location": "",
+  "photo": {
+    "file": "avatar.png",
+    "crop": { "left": 92, "top": 22, "size": 210 }
+  },
+  "about": [
+    { "message": "feat: building Velorin, my own company", "when": "today" },
+    { "message": "ship: a firm's website on Cloudflare Workers and D1", "when": "this week" },
+    { "message": "ship: five role-based ops platforms (care, gym, real estate, food, business)", "when": "2026" },
+    { "message": "init: started building on GitHub", "when": "Apr 2026" }
+  ],
+  "stack": [
+    { "name": "React", "icon": "siReact" },
+    { "name": "TypeScript", "icon": "siTypescript" },
+    { "name": "JavaScript", "icon": "siJavascript" },
+    { "name": "Next.js", "icon": "siNextdotjs" },
+    { "name": "Node.js", "icon": "siNodedotjs" },
+    { "name": "Python", "icon": "siPython" },
+    { "name": "Rust", "icon": "siRust" },
+    { "name": "Kotlin", "icon": "siKotlin" },
+    { "name": "Tailwind", "icon": "siTailwindcss" },
+    { "name": "Vite", "icon": "siVite" },
+    { "name": "Firebase", "icon": "siFirebase" },
+    { "name": "PostgreSQL", "icon": "siPostgresql" },
+    { "name": "Prisma", "icon": "siPrisma" },
+    { "name": "Cloudflare", "icon": "siCloudflare" },
+    { "name": "Expo", "icon": "siExpo" },
+    { "name": "Arduino", "icon": "siArduino" }
+  ],
+  "projects": [
+    {
+      "name": "Stratiq",
+      "link": "",
+      "description": "Innovation portfolio management (PMO) platform.",
+      "language": "TypeScript",
+      "tags": ["SaaS", "PMO", "Private repo"]
+    },
+    {
+      "name": "Core Invoicing",
+      "link": "",
+      "description": "Real-time invoicing with maker-checker approvals, Firebase Auth and Postgres.",
+      "language": "TypeScript",
+      "tags": ["Fintech", "Prisma", "Private repo"]
+    },
+    {
+      "name": "Desk Guard Pro",
+      "link": "",
+      "description": "Arduino desk guard with proximity sensing, face verification and sound alerts.",
+      "language": "Python",
+      "tags": ["Arduino", "Vision", "Private repo"]
+    },
+    {
+      "name": "Rosetta Translate",
+      "link": "",
+      "description": "Translate anything into 75 languages, with auto-detection and no API key.",
+      "language": "Python",
+      "tags": ["Flask", "i18n", "Private repo"]
+    }
+  ],
+  "links": {
+    "instagram": "",
+    "github": "https://github.com/adi45726",
+    "linkedin": "",
+    "email": ""
+  },
+  "languages": {
+    "snapshot": "languages-snapshot.json",
+    "note": "All repos, private included. Snapshot 7 Dec 2026."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "adi45726-profile",
+  "private": true,
+  "type": "module",
+  "description": "Animated GitHub profile cards, drawn as SVG from profile/config.json and real GitHub data.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch": "node profile/fetch.mjs",
+    "render": "node profile/render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "sharp": "0.35.6",
+    "simple-icons": "16.41.0",
+    "subset-font": "2.10.0"
+  }
+}
