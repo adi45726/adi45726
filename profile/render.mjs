@@ -221,9 +221,18 @@ async function header(theme, photo) {
   body += `<g clip-path="url(#name)"><rect class="sweep" x="${gx + start * gs - 200}" y="${gy}" width="140" height="${rows * gs}" fill="url(#glow)"/></g>`;
   const ty = gy + rows * gs + 58;
   body += card.text(gx, ty, config.role, { size: 34, weight: 700, fill: th.text, cls: "a slide", style: delay(1.6) });
-  if (config.tagline) body += card.text(gx, ty + 40, config.tagline, { size: 19, fill: th.text, cls: "a slide", style: delay(1.8) });
-  if (config.subtitle) body += card.text(gx, ty + 78, config.subtitle, { size: 19, fill: th.muted, cls: "a slide", style: delay(2) });
-  if (config.location) body += card.text(gx, ty + 110, config.location, { size: 18, fill: th.muted, cls: "a slide", style: delay(2.1) });
+  if (config.tagline) body += card.text(gx, ty + 36, config.tagline, { size: 18, fill: th.muted, cls: "a slide", style: delay(1.8) });
+  // the layers in one row, each led by a square that deepens from front to back
+  let lx = gx;
+  (config.layers ?? []).forEach((name, i, all) => {
+    const shade = th.levels[Math.min(4, 2 + i)];
+    body += `<g class="a fade" style="${delay(2 + i * 0.2)}">` + sq(lx, ty + 62, 12, shade, { rx: 2.5 })
+      + card.text(lx + 22, ty + 73, name, { size: 18, weight: 700, fill: th.text }) + "</g>";
+    lx += 22 + name.length * 10.8;
+    if (i < all.length - 1) { body += `<line x1="${r1(lx + 12)}" y1="${ty + 68}" x2="${r1(lx + 40)}" y2="${ty + 68}" stroke="${th.border}" stroke-width="2"/>`; lx += 52; }
+  });
+  if (config.subtitle) body += card.text(gx, ty + 112, config.subtitle, { size: 18, fill: th.muted, cls: "a slide", style: delay(2.4) });
+  if (config.location) body += card.text(gx, ty + 140, config.location, { size: 18, fill: th.muted, cls: "a slide", style: delay(2.1) });
   return card.svg(theme, body);
 }
 
