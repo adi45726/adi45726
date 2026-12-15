@@ -2,11 +2,7 @@
   "username": "adi45726",
   "headerName": "ADI",
   "role": "Full stack developer",
-  "layers": [
-    "Frontend",
-    "Backend",
-    "Database"
-  ],
+  "tagline": "I build the front end people see and the back end that keeps it running.",
   "subtitle": "Founder of Velorin",
   "location": "",
   "photo": {
