@@ -1,62 +1,43 @@
-[
-  {
-    "name": "Python",
-    "bytes": 61777365,
-    "pct": 42.38
+{
+  "date": "2026-12-24",
+  "repositories": 65,
+  "all": {
+    "Python": 61746359,
+    "TypeScript": 36541492,
+    "Rust": 21116111,
+    "JavaScript": 15428852,
+    "HTML": 4273966,
+    "CSS": 3624317,
+    "Kotlin": 2649907,
+    "C": 1123964,
+    "C++": 1075949,
+    "Shell": 986200,
+    "C#": 780012,
+    "Metal": 343564,
+    "Java": 132763,
+    "Objective-C++": 104283,
+    "Swift": 64089,
+    "PLpgSQL": 47701,
+    "Makefile": 36184,
+    "PowerShell": 34004,
+    "Jupyter Notebook": 24724,
+    "Dockerfile": 18191,
+    "CMake": 14582,
+    "Roff": 4376,
+    "ShaderLab": 2668,
+    "Batchfile": 1204,
+    "Mako": 1162,
+    "Pawn": 529,
+    "Julia": 442,
+    "PHP": 336
   },
-  {
-    "name": "TypeScript",
-    "bytes": 34266370,
-    "pct": 23.5
-  },
-  {
-    "name": "Rust",
-    "bytes": 21116111,
-    "pct": 14.48
-  },
-  {
-    "name": "JavaScript",
-    "bytes": 15039430,
-    "pct": 10.32
-  },
-  {
-    "name": "HTML",
-    "bytes": 4123964,
-    "pct": 2.83
-  },
-  {
-    "name": "CSS",
-    "bytes": 3388207,
-    "pct": 2.32
-  },
-  {
-    "name": "Kotlin",
-    "bytes": 2649907,
-    "pct": 1.82
-  },
-  {
-    "name": "C",
-    "bytes": 1256375,
-    "pct": 0.86
-  },
-  {
-    "name": "Shell",
-    "bytes": 983656,
-    "pct": 0.67
-  },
-  {
-    "name": "C#",
-    "bytes": 780012,
-    "pct": 0.54
-  },
-  {
-    "name": "Arduino",
-    "bytes": 35545,
-    "pct": 0.02
-  },
-  {
-    "name": "Other",
-    "bytes": 369780,
-    "pct": 0.25
+  "featured": {
+    "C++": 1045458,
+    "Metal": 343564,
+    "Objective-C++": 104283,
+    "C": 10013,
+    "Python": 6303,
+    "Shell": 2544,
+    "Pawn": 529
   }
-]
+}

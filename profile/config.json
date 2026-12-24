@@ -151,7 +151,11 @@
     "email": ""
   },
   "languages": {
-    "snapshot": "languages-snapshot.json",
-    "note": "All repos, private included. Snapshot 7 Dec 2026."
+    "snapshot": "languages-snapshot.json"
+  },
+  "featuredProject": {
+    "name": "ADI Midnight Drive",
+    "description": "I built a macOS driving game that follows real street layouts. You can steer with a dual-stick Arduino controller.",
+    "visibility": "Private repo"
   }
 }

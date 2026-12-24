@@ -54,10 +54,17 @@ if (!github) {
   github = { days, totals: { contributions: days.reduce((s, d) => s + d.count, 0), privateContributions: 0, commits: 0, pullRequests: 0, issues: 0, publicRepos: 0, stars: 0, followers: 0 } };
 }
 
-let languages = null;
-try { languages = JSON.parse(await readFile(join(here, config.languages.snapshot), "utf8")); } catch { /* sample below */ }
-const sampleLanguages = !languages;
-if (!languages) languages = [{ name: "TypeScript", bytes: 50 }, { name: "Python", bytes: 30 }, { name: "JavaScript", bytes: 20 }];
+// The daily job can read public stats. Private code is represented only by byte totals.
+const snapshot = JSON.parse(await readFile(join(here, config.languages.snapshot), "utf8"));
+function shares(counts) {
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  if (!total) throw new Error("Missing language totals");
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])
+    .map(([name, bytes]) => ({ name, bytes, exact: 100 * bytes / total }));
+}
+const languages = shares(snapshot.all);
+const featuredLanguages = shares(snapshot.featured);
+const pct = (n) => n < 0.01 ? "<0.01%" : n.toFixed(2) + "%";
 
 /* ---------- helpers ---------- */
 
@@ -336,16 +343,15 @@ async function stats(theme) {
 
 async function languagesCard(theme) {
   const th = THEMES[theme];
-  const total = languages.reduce((s, l) => s + l.bytes, 0);
-  const top = languages.slice().sort((a, b) => b.bytes - a.bytes).slice(0, 6);
-  const rest = total - top.reduce((s, l) => s + l.bytes, 0);
-  const parts = [...top.map((l) => ({ name: l.name, bytes: l.bytes })), ...(rest > 0 ? [{ name: "Other", bytes: rest }] : [])];
+  const parts = languages.slice(0, 6).map(l => ({ ...l }));
+  const rest = languages.slice(6).reduce((sum, l) => sum + l.exact, 0);
+  if (rest) parts.push({ name: "Other", exact: rest });
   // whole squares adding up to exactly 100 (largest remainder)
-  parts.forEach((p) => { p.exact = (p.bytes / total) * 100; p.n = Math.floor(p.exact); });
+  parts.forEach((p) => { p.n = Math.floor(p.exact); });
   let left = 100 - parts.reduce((s, p) => s + p.n, 0);
   parts.slice().sort((a, b) => (b.exact - b.n) - (a.exact - a.n)).forEach((p) => { if (left > 0) { p.n++; left--; } });
   const palette = [th.levels[4], th.levels[3], th.levels[2], th.levels[1], th.muted, mix(th.muted, th.card, 0.45), th.border];
-  const card = new Card("languages", HALF, 360, "Languages: " + parts.map((p) => `${p.name} ${p.n}%`).join(", "));
+  const card = new Card("languages", HALF, 360, "Languages by code size • " + parts.map((p) => `${p.name} ${pct(p.exact)}`).join(", "));
   let body = heading(card, th, "$ git languages --all");
   const cs = 22, gap = 4, gx = 30, gy = 66;
   let idx = 0;
@@ -354,13 +360,13 @@ async function languagesCard(theme) {
       const r = Math.floor(idx / 10), c = idx % 10;
       body += sq(gx + c * (cs + gap), gy + r * (cs + gap), cs, palette[k], { cls: "pop", d: 0.2 + idx * 0.028, rx: 3 });
     }
-    const ly = gy + 12 + k * 33;
+    const ly = gy + 15 + k * 39;
     body += sq(330, ly - 12, 14, palette[k], { rx: 3 });
-    body += card.text(354, ly, p.name, { size: 16, fill: th.text });
-    body += card.text(HALF - 30, ly, `${p.n}%`, { size: 16, weight: 700, fill: th.text, anchor: "end" });
+    body += card.text(354, ly, p.name, { size: 18, fill: th.text });
+    body += card.text(HALF - 30, ly, pct(p.exact), { size: 18, weight: 700, fill: th.text, anchor: "end" });
   });
-  body += card.text(30, 345, config.languages.note, { size: 12, fill: th.muted });
-  return card.svg(theme, body, { sample: sampleLanguages });
+  body += card.text(30, 345, `Code bytes across ${snapshot.repositories} repos, including private • ${dateLabel(snapshot.date)}`, { size: 14, fill: th.muted });
+  return card.svg(theme, body);
 }
 
 /* ---------- 6. streak ---------- */
@@ -401,8 +407,10 @@ async function streakCard(theme) {
     card.text(sx, y + 22, label, { size: 14, fill: th.muted, cls: "a slide", style: delay(d) }) +
     (sub ? card.text(sx, y + 40, sub, { size: 12, fill: th.muted, cls: "a slide", style: delay(d) }) : "");
   body += block(92, fmt(github.totals.contributions), "contributions in the last year", "", 0.3);
-  body += block(162, `${cur.len} days`, "current streak", cur.len ? `${dateLabel(cur.start)} – ${dateLabel(cur.end)}` : "", 0.5);
-  body += block(232, `${best.len} days`, "longest streak", best.len ? `${dateLabel(best.start)} – ${dateLabel(best.end)}` : "", 0.7);
+  const duration = run => run.len === 1 ? "1 day" : `${run.len} days`;
+  const dates = run => !run.len ? "" : run.len === 1 ? dateLabel(run.start) : `${dateLabel(run.start)} – ${dateLabel(run.end)}`;
+  body += block(162, duration(cur), "current streak", dates(cur), 0.5);
+  body += block(232, duration(best), "longest streak", dates(best), 0.7);
   return card.svg(theme, body, { sample: sampleGithub });
 }
 
@@ -414,6 +422,66 @@ async function projectsHeading(theme) {
   let body = card.text(30, 58, "Projects", { size: 30, weight: 700, fill: th.text });
   body += card.text(210, 58, "$ ls ~/projects", { size: 16, fill: th.muted });
   for (let i = 0; i < 24; i++) body += sq(FULL - 30 - (24 - i) * 17, 40, 13, th.levels[1 + (i % 4)], { cls: "pop", d: 0.2 + i * 0.05 });
+  return card.svg(theme, body);
+}
+
+// A small night skyline drawn from the profile palette. No game assets are embedded.
+function nightDrive(th) {
+  const [sky, far, glow, red, sun] = th.levels;
+  const ink = "#200d13";
+  const random = seeded("midnight");
+  let city = "";
+  for (let x = 0; x < 450; x += 18) {
+    const h = Math.floor((0.35 + random() * 0.65) * (22 + Math.abs(x - 215) * 0.25));
+    city += `<rect x="${x}" y="${88-h}" width="16" height="${h}" fill="${ink}"/>`;
+    for (let y = 92-h; y < 85; y += 7) {
+      for (const dx of [3, 10]) if (random() > 0.57) city += sq(x+dx, y, 3, glow, { rx: 0.4 });
+    }
+  }
+  return `<g transform="translate(800 24)">
+    <defs><clipPath id="frame"><rect width="448" height="156" rx="12"/></clipPath></defs>
+    <g clip-path="url(#frame)">
+    <rect width="448" height="156" fill="${sky}"/>
+    <circle cx="224" cy="65" r="53" fill="${sun}"/>
+    <path stroke="${sky}" stroke-width="3" d="M168 41h112m-112 11h112m-112 11h112"/>
+    <path fill="${far}" d="M0 50h92V31h18v20h29V39h25v23h31v13h61V54h29V31h30v26h29V45h32v14h72v41H0Z"/>
+    ${city}
+    <path fill="${ink}" d="M0 86H448V156H0z"/>
+    <path fill="#50202b" d="M187 86H261L448 156H0Z"/>
+    <path fill="${glow}" d="M187 86L0 156H14L190 86ZM261 86L448 156H434L258 86Z"/>
+    <path fill="#ffd9c9" d="M202 90l-10 9h4l8-9zm-24 22-41 38h14l31-38zm68-22 10 9h-4l-8-9zm24 22 41 38h-14l-31-38z"/>
+    <ellipse cx="224" cy="137" rx="53" ry="5" fill="${ink}"/>
+    <path fill="${red}" d="M176 129v-22l9-5 11-15h56l11 15 9 5v22z"/>
+    <path fill="${ink}" d="M190 102l9-12h50l9 12zM177 110h94v22h-5v5h-14v-5h-56v5h-14v-5h-5z"/>
+    <path fill="#ff514c" d="M181 112h86v3h-86zM181 115h21v4h-21zM246 115h21v4h-21z"/>
+    <path stroke="#ffe7dc" stroke-width="3" d="M183 114h15m52 0h15m-48 11h14"/>
+    </g></g>`;
+}
+
+const featured = config.featuredProject;
+const featureAlt = [featured.name, featured.visibility, featured.description,
+  featuredLanguages.map(l => `${l.name} ${pct(l.exact)}`).join(", ")].join(" • ");
+async function featuredCard(theme) {
+  const th = THEMES[theme];
+  const card = new Card("featured", FULL, 304, featureAlt);
+  let body = nightDrive(th);
+  body += card.text(34, 62, featured.name, { size: 32, weight: 700, fill: th.text });
+  const badgeX = 34 + featured.name.length * 19.2 + 24;
+  body += `<rect x="${badgeX}" y="34" width="142" height="34" rx="17" fill="${th.levels[0]}" stroke="${th.border}"/>`;
+  body += card.text(badgeX + 71, 56, featured.visibility, { size: 16, anchor: "middle", fill: th.muted });
+  wrap(featured.description, 60).forEach((line, i) => {
+    body += card.text(34, 112 + i * 32, line, { size: 20, fill: th.text });
+  });
+  body += `<path d="M32 202H1248" stroke="${th.border}" stroke-width="2"/>`;
+  const step = (FULL - 48) / featuredLanguages.length;
+  featuredLanguages.forEach((l, i) => {
+    const x = 24 + step * i;
+    if (i) body += `<path d="M${x} 222v60" stroke="${th.border}" stroke-width="2"/>`;
+    const center = x + step / 2;
+    body += card.text(center, 239, l.name, { size: 18, fill: th.muted, anchor: "middle" });
+    body += card.text(center, 274, pct(l.exact), { size: 25, weight: 700, anchor: "middle",
+      fill: i === 0 ? th.levels[4] : th.text });
+  });
   return card.svg(theme, body);
 }
 
@@ -486,6 +554,7 @@ await save("stats", stats);
 await save("languages", languagesCard);
 await save("streak", streakCard);
 await save("projects", projectsHeading);
+await save("featured", featuredCard);
 for (const [i, p] of config.projects.slice(0, 4).entries()) await save(`project-${i + 1}`, (t) => project(t, p, i));
 const links = Object.keys(LINKS).filter((k) => config.links[k]);
 for (const k of links) await save(`link-${k}`, (t) => linkButton(t, k));
@@ -499,7 +568,11 @@ const projectPic = (p, i) => {
   const img = pic(`project-${i + 1}`, "49%", `${p.name}: ${p.description}`);
   return p.link ? `<a href="${esc(p.link)}">${img}</a>` : img;
 };
-const readme = `<!-- Generated by profile/render.mjs from profile/config.json. Edit config.json, not this file. -->
+const columnRows = Math.ceil(languages.length / 2);
+const cells = (l) => l ? `${l.name} | ${esc(pct(l.exact))}` : " | ";
+const languageRows = languages.slice(0, columnRows).map((l, i) =>
+  `| ${cells(l)} | ${cells(languages[i + columnRows])} |`).join("\n");
+const readme = `<!-- Generated by profile/render.mjs from profile/config.json and profile/languages-snapshot.json. -->
 <p align="center">
 ${pic("header", "100%", `${config.headerName}, ${config.role}${config.subtitle ? `, ${config.subtitle}` : ""}`)}
 </p>
@@ -511,13 +584,27 @@ ${pic("stack", "100%", "Stack: " + config.stack.map((s) => s.name).join(", "))}
 </p>
 <p align="center">
 ${pic("stats", "49%", "Contribution stats for the last year")}
-${pic("languages", "49%", "Languages across all repositories")}
+${pic("languages", "49%", `Languages across ${snapshot.repositories} repositories by code size`)}
 </p>
+<details>
+<summary>View all ${languages.length} languages across ${snapshot.repositories} repositories</summary>
+
+GitHub counts code bytes by language. These percentages include my public and private repositories as of ${dateLabel(snapshot.date)}.
+
+| Language | Share | Language | Share |
+| :--- | ---: | :--- | ---: |
+${languageRows}
+
+</details>
+
 <p align="center">
 ${pic("streak", "100%", "Contribution graph for the last year, with the longest streak")}
 </p>
 <p align="center">
 ${pic("projects", "100%", "Projects")}
+</p>
+<p align="center">
+${pic("featured", "100%", featureAlt)}
 </p>
 <p align="center">
 ${config.projects.slice(0, 4).map(projectPic).join("\n")}
